@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{title}} | VRS Technologies</title>
+    <link rel="stylesheet" href="/admin/css/admin.css">
+  </head>
+  <body class="login-page">
+    <main class="login-card">
+      <a class="admin-brand login-brand" href="/" aria-label="VRS admin">
+        <span class="admin-brand-mark">VRS</span>
+        <span><strong>VRS</strong><small>ADMIN PANEL</small></span>
+      </a>
+      <span class="admin-kicker">PRIVATE WORKSPACE</span>
+      <h1>Welcome back.</h1>
+      <p class="login-intro">Sign in to review project enquiries.</p>
+
+      {{#if message}}<p class="notice notice-success" role="status">{{message}}</p>{{/if}}
+      {{#if error}}<p class="notice notice-error" role="alert">{{error}}</p>{{/if}}
+
+      <form method="post" action="/auth/login" class="login-form">
+        <label for="admin-email">Admin email</label>
+        <input id="admin-email" name="email" type="email" autocomplete="username" maxlength="254" value="{{email}}" required>
+        <label for="admin-password">Password</label>
+        <input id="admin-password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
+        <button class="admin-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="login-footnote">Admin access is configured through the server environment.</p>
+    </main>
+  </body>
+</html>

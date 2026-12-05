@@ -1,0 +1,20 @@
+# Dependencies and generated output
+node_modules/
+**/node_modules/
+dist/
+coverage/
+
+# Environment files, including examples until they are verified secret-free
+.env
+.env.*
+server/.env
+server/.env.*
+
+# Logs and local OS files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db

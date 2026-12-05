@@ -1,0 +1,51 @@
+{{> admin-header}}
+<section class="admin-welcome">
+  <div>
+    <span class="admin-kicker">OVERVIEW</span>
+    <h2>Project enquiries, at a glance.</h2>
+    <p>Review the requests submitted through the public project enquiry form.</p>
+  </div>
+  <a class="admin-button admin-button-link" href="/admin/enquiries">View all enquiries <span aria-hidden="true">→</span></a>
+</section>
+
+<section class="metric-grid" aria-label="Enquiry summary">
+  <article class="metric-card">
+    <span>Total enquiries</span>
+    <strong>{{totalEnquiries}}</strong>
+    <small>All submitted project requests</small>
+  </article>
+  <article class="metric-card">
+    <span>Last seven days</span>
+    <strong>{{recentCount}}</strong>
+    <small>New requests received this week</small>
+  </article>
+</section>
+
+<section class="admin-panel">
+  <div class="panel-heading">
+    <div><span class="admin-kicker">LATEST</span><h2>Recent enquiries</h2></div>
+    <a class="admin-text-link" href="/admin/enquiries">Open enquiry list <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr><th>Contact</th><th>Company</th><th>Request</th><th>Destination</th><th>Received</th><th></th></tr>
+      </thead>
+      <tbody>
+        {{#each recentEnquiries}}
+          <tr>
+            <td><strong>{{this.name}}</strong><a href="mailto:{{this.email}}">{{this.email}}</a></td>
+            <td>{{#if this.organization}}{{this.organization}}{{else}}—{{/if}}</td>
+            <td>{{#if this.service}}{{this.service}}{{else}}General enquiry{{/if}}</td>
+            <td>{{#if this.region}}{{this.region}}{{else}}—{{/if}}</td>
+            <td>{{formatDate this.createdAt}}</td>
+            <td><a class="table-action" href="/admin/enquiries/{{this._id}}" aria-label="View enquiry from {{this.name}}">View</a></td>
+          </tr>
+        {{else}}
+          <tr><td class="table-empty" colspan="6">No enquiries yet. New project requests will appear here.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{> admin-footer}}

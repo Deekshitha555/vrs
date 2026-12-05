@@ -1,0 +1,37 @@
+{{> admin-header}}
+<section class="admin-panel">
+  <div class="panel-heading">
+    <div>
+      <span class="admin-kicker">INBOX</span>
+      <h2>All project enquiries</h2>
+      <p class="panel-description">{{total}} requests in the database.</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr><th>Contact</th><th>Company</th><th>Service</th><th>Destination</th><th>Received</th><th></th></tr>
+      </thead>
+      <tbody>
+        {{#each enquiries}}
+          <tr>
+            <td><strong>{{this.name}}</strong><a href="mailto:{{this.email}}">{{this.email}}</a></td>
+            <td>{{#if this.organization}}{{this.organization}}{{else}}—{{/if}}</td>
+            <td>{{#if this.service}}{{this.service}}{{else}}General enquiry{{/if}}</td>
+            <td>{{#if this.region}}{{this.region}}{{else}}—{{/if}}</td>
+            <td>{{formatDate this.createdAt}}</td>
+            <td><a class="table-action" href="/admin/enquiries/{{this._id}}" aria-label="View enquiry from {{this.name}}">View</a></td>
+          </tr>
+        {{else}}
+          <tr><td class="table-empty" colspan="6">No enquiries have been submitted yet.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  <nav class="pagination" aria-label="Enquiry pages">
+    {{#if hasPrevious}}<a href="/admin/enquiries?page={{previousPage}}">← Previous</a>{{else}}<span class="pagination-disabled">← Previous</span>{{/if}}
+    <span>Page {{currentPage}} of {{totalPages}}</span>
+    {{#if hasNext}}<a href="/admin/enquiries?page={{nextPage}}">Next →</a>{{else}}<span class="pagination-disabled">Next →</span>{{/if}}
+  </nav>
+</section>
+{{> admin-footer}}

@@ -1,0 +1,80 @@
+module.exports = [
+  {
+    name: "Laptop Rental",
+    slug: "laptop-rental",
+    description: "Reliable laptops for teams, training, and events.",
+    order: 1,
+  },
+  {
+    name: "LED Screen Rental",
+    slug: "led-screen-rental",
+    description: "Bright, high-impact screens for audiences of every size.",
+    order: 2,
+  },
+  {
+    name: "AV Rental",
+    slug: "av-rental",
+    description: "Audio and visual equipment that makes every message clear.",
+    order: 3,
+  },
+  {
+    name: "LED TV Rental",
+    slug: "led-tv-rental",
+    description: "Sharp displays for meetings, exhibitions, and events.",
+    order: 4,
+  },
+  {
+    name: "Projector Rental",
+    slug: "projector-rental",
+    description: "Presentation-ready projection for work and live events.",
+    order: 5,
+  },
+  {
+    name: "Server Rental",
+    slug: "server-rental",
+    description: "Dependable server capacity for projects and business needs.",
+    order: 6,
+  },
+  {
+    name: "Sound Rental",
+    slug: "sound-rental",
+    description: "Clear, powerful audio systems for events of every size.",
+    order: 7,
+  },
+  {
+    name: "Stage Rental",
+    slug: "stage-rental",
+    description: "Modular stages built for safe, stable live performances.",
+    order: 8,
+  },
+  {
+    name: "Truss & Rigging Rental",
+    slug: "truss-rigging-rental",
+    description: "Flexible structures for lighting, sound, and staging.",
+    order: 9,
+  },
+  {
+    name: "Light Rental",
+    slug: "light-rental",
+    description: "Lighting setups that transform a room and set the mood.",
+    order: 10,
+  },
+  {
+    name: "DJ Rental",
+    slug: "dj-rental",
+    description: "DJ equipment and essentials for a seamless set.",
+    order: 11,
+  },
+  {
+    name: "MacBook Rental",
+    slug: "macbook-rental",
+    description: "Premium MacBooks for creative and corporate work.",
+    order: 12,
+  },
+  {
+    name: "Printer Rental",
+    slug: "printer-rental",
+    description: "Reliable printing for offices, events, and projects.",
+    order: 13,
+  },
+];

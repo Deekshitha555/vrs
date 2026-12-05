@@ -1,0 +1,21 @@
+{{> admin-header}}
+<a class="admin-back-link" href="/admin/enquiries">← All enquiries</a>
+<section class="admin-panel enquiry-detail-panel">
+  <div class="panel-heading">
+    <div>
+      <span class="admin-kicker">PROJECT ENQUIRY · {{formatDate enquiry.createdAt}}</span>
+      <h2>{{enquiry.name}}</h2>
+    </div>
+    <a class="admin-button admin-button-link" href="mailto:{{enquiry.email}}">Reply by email <span aria-hidden="true">↗</span></a>
+  </div>
+  <dl class="enquiry-details">
+    <div><dt>Email</dt><dd><a href="mailto:{{enquiry.email}}">{{enquiry.email}}</a></dd></div>
+    <div><dt>Phone</dt><dd>{{#if enquiry.phone}}{{enquiry.phone}}{{else}}Not provided{{/if}}</dd></div>
+    <div><dt>Company</dt><dd>{{#if enquiry.organization}}{{enquiry.organization}}{{else}}Not provided{{/if}}</dd></div>
+    <div><dt>Destination</dt><dd>{{#if enquiry.region}}{{enquiry.region}}{{else}}Not specified{{/if}}</dd></div>
+    <div><dt>Service</dt><dd>{{#if enquiry.service}}{{enquiry.service}}{{else}}General enquiry{{/if}}</dd></div>
+    <div><dt>Received</dt><dd>{{formatDateTime enquiry.createdAt}}</dd></div>
+    <div class="enquiry-message"><dt>Project details</dt><dd>{{enquiry.message}}</dd></div>
+  </dl>
+</section>
+{{> admin-footer}}
