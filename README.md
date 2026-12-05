@@ -132,3 +132,27 @@ npm run start:production --prefix server
 The `CLIENT_ORIGIN` setting controls API CORS; `PUBLIC_SITE_URL` configures the
 admin link back to the public frontend. In development, localhost and loopback
 origins are also accepted on any port for Vite's fallback port behavior.
+
+## Vercel deployment
+
+Deploy the backend as a separate Vercel project with its **Root Directory** set
+to `server`. The Express function entry point is `server/src/index.js`; it
+initializes MongoDB and the Mongo-backed session store on the first request.
+The Handlebars views and admin static files are included in the function bundle.
+
+Set these variables in the backend Vercel project's Production environment:
+
+- `NODE_ENV=production`
+- `MONGO_PROD_DB_URL` and `MONGO_PROD_DB_NAME`
+- `SESSION_SECRET` (a unique random value of at least 32 characters)
+- `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH`
+- `CLIENT_ORIGIN` (the exact public frontend origin, without a trailing slash)
+- `PUBLIC_SITE_URL` (the public frontend URL)
+
+Set optional SMTP variables there as well if enquiry email notifications are
+needed. In the frontend Vercel project, set `VITE_API_URL` to the backend's
+origin, for example `https://your-api.vercel.app`, then redeploy the frontend.
+The frontend API requests use this value for `/api/services` and `/api/contact`.
+Keep database, session, admin, and SMTP secrets only in the backend project's
+environment settings. Rotate any credentials previously shared in chat before
+using this deployment with real data.

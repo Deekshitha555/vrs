@@ -11,50 +11,10 @@ if (requestedEnvironment) {
   process.env.NODE_ENV = "development";
 }
 
-const expressSession = require("express-session");
-const MongoDBStore = require("connect-mongodb-session")(expressSession);
 const { connectDatabase, getEnvironmentConfig } = require("./config/database");
+const createSessionStore = require("./config/sessionStore");
 const Service = require("./models/Service");
 const starterServices = require("./data/services");
-
-function createSessionStore(config) {
-  return new Promise((resolve, reject) => {
-    let store;
-    let settled = false;
-
-    try {
-      store = new MongoDBStore(
-        {
-          uri: config.mongoUri,
-          databaseName: config.databaseName,
-          collection: "adminSessions",
-          connectionOptions: { serverSelectionTimeoutMS: 5000 },
-        },
-        (error) => {
-          if (settled) return;
-          settled = true;
-          if (error) return reject(error);
-          return resolve(store);
-        },
-      );
-      store.on("error", (error) => {
-        console.error("MongoDB session store error:", error.message);
-        if (!settled) {
-          settled = true;
-          store.client.close().then(
-            () => reject(error),
-            (closeError) => {
-              console.error("Could not close the failed session-store connection:", closeError.message);
-              reject(error);
-            },
-          );
-        }
-      });
-    } catch (error) {
-      reject(error);
-    }
-  });
-}
 
 async function startServer() {
   let sessionStore;
@@ -67,8 +27,11 @@ async function startServer() {
       console.log("Added starter rental services.");
     }
 
-    sessionStore = await createSessionStore(config);
-    const createApp = require("./app");
+    const sessionStoreConnection = createSessionStore(config);
+    sessionStore = sessionStoreConnection.store;
+    await sessionStoreConnection.ready;
+
+    const createApp = require("./createApp");
     const app = createApp({ sessionStore });
     const server = app.listen(config.port, () => {
       console.log(

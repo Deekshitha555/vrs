@@ -13,6 +13,7 @@ import {
   socialLinks,
   solutionCards,
 } from "./content.js";
+import { apiUrl } from "./api.js";
 import { RoutedPage } from "./pages.jsx";
 
 const fallbackImage =
@@ -422,7 +423,7 @@ function Services() {
 
     async function loadServices() {
       try {
-        const response = await fetch("/api/services", { signal: controller.signal });
+        const response = await fetch(apiUrl("/api/services"), { signal: controller.signal });
         if (!response.ok) {
           throw new Error(`Services request failed (${response.status})`);
         }

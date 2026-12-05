@@ -12,7 +12,7 @@ const adminAuthRouter = require("./routes/adminRoutes/adminAuthRouter");
 const adminRouter = require("./routes/adminRoutes/adminRouter");
 const isAdmin = require("./middleWare/isAdmin");
 
-function createApp({ sessionStore }) {
+function createApp({ sessionStore, initialize }) {
   const sessionSecret = process.env.SESSION_SECRET;
   if (!sessionStore) {
     throw new Error("A MongoDB session store is required to start the admin app.");
@@ -77,6 +77,13 @@ function createApp({ sessionStore }) {
     res.locals.publicSiteUrl = process.env.PUBLIC_SITE_URL || process.env.CLIENT_ORIGIN || "/";
     next();
   });
+  if (initialize) {
+    app.use((req, res, next) => {
+      Promise.resolve()
+        .then(initialize)
+        .then(() => next(), next);
+    });
+  }
   app.use(expressSession({
     name: "vrs.admin.sid",
     secret: sessionSecret,

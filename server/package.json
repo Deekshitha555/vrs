@@ -2,12 +2,12 @@
   "name": "vrs-rentals-api",
   "version": "1.0.0",
   "private": true,
-  "main": "src/server.js",
+  "main": "src/index.js",
   "scripts": {
-    "dev": "nodemon src/server.js",
-    "start": "node src/server.js",
-    "start:staging": "node src/server.js staging",
-    "start:production": "node src/server.js production",
+    "dev": "nodemon src/start.js",
+    "start": "node src/start.js",
+    "start:staging": "node src/start.js staging",
+    "start:production": "node src/start.js production",
     "hash-admin-password": "node src/scripts/hashAdminPassword.js"
   },
   "dependencies": {

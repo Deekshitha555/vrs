@@ -5,6 +5,7 @@ import {
   quickLinks,
   regions,
 } from "./content.js";
+import { apiUrl } from "./api.js";
 
 function ArrowIcon({ diagonal = false }) {
   return (
@@ -52,7 +53,7 @@ function ContactPage() {
     setStatus({ kind: "submitting", message: "" });
 
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch(apiUrl("/api/contact"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
