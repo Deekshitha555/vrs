@@ -12,7 +12,7 @@ const adminAuthRouter = require("./routes/adminRoutes/adminAuthRouter");
 const adminRouter = require("./routes/adminRoutes/adminRouter");
 const isAdmin = require("./middleWare/isAdmin");
 
-function createApp({ sessionStore, initialize }) {
+function createApp({ sessionStore, initialize, app: appInstance }) {
   const sessionSecret = process.env.SESSION_SECRET;
   if (!sessionStore) {
     throw new Error("A MongoDB session store is required to start the admin app.");
@@ -25,7 +25,7 @@ function createApp({ sessionStore, initialize }) {
     throw new Error("Set a unique SESSION_SECRET of at least 32 characters in server/.env.");
   }
 
-  const app = express();
+  const app = appInstance || express();
   const viewsDirectory = path.join(__dirname, "views", "admin");
   const partialsDirectory = path.join(__dirname, "views", "partials");
   const publicDirectory = path.join(__dirname, "public");

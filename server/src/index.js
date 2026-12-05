@@ -1,4 +1,5 @@
 const path = require("node:path");
+const express = require("express");
 
 require("dotenv").config({
   path: path.resolve(__dirname, "..", ".env"),
@@ -41,4 +42,7 @@ function initialize() {
   return initialization;
 }
 
-module.exports = createApp({ sessionStore, initialize });
+const app = express();
+createApp({ sessionStore, initialize, app });
+
+module.exports = app;
