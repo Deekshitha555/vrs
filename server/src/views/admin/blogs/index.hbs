@@ -1,0 +1,63 @@
+{{> admin-header}}
+{{#if success}}<div class="notice notice-success" role="status">Blog post published successfully.</div>{{/if}}
+{{#if errorMessage}}<div class="notice notice-error" role="alert">{{errorMessage}}</div>{{/if}}
+
+<section class="admin-panel blog-editor-panel">
+  <div class="panel-heading">
+    <div>
+      <span class="admin-kicker">PUBLISH</span>
+      <h2>Add a blog post</h2>
+      <p class="panel-description">Published posts appear on the public homepage and Insights page.</p>
+    </div>
+  </div>
+  <form class="blog-editor-form" method="post" action="/admin/blogs">
+    <label>Title
+      <input name="title" maxlength="160" required value="{{values.title}}" placeholder="A useful article title">
+    </label>
+    <label>Category
+      <input name="category" maxlength="60" required value="{{values.category}}" placeholder="Event planning">
+    </label>
+    <label class="blog-editor-wide">Short description
+      <textarea name="excerpt" rows="2" maxlength="300" required placeholder="A short summary shown with the article">{{values.excerpt}}</textarea>
+    </label>
+    <label class="blog-editor-wide">Cover image URL
+      <input type="url" name="image" maxlength="2000" required value="{{values.image}}" placeholder="https://example.com/image.jpg">
+    </label>
+    <label class="blog-editor-wide">Article
+      <textarea name="content" rows="9" maxlength="5000" required placeholder="Write the article here. Separate paragraphs with a blank line.">{{values.content}}</textarea>
+    </label>
+    <button class="admin-button" type="submit">Publish article <span aria-hidden="true">→</span></button>
+  </form>
+</section>
+
+<section class="admin-panel blog-list-panel">
+  <div class="panel-heading">
+    <div>
+      <span class="admin-kicker">CONTENT</span>
+      <h2>Published articles</h2>
+      <p class="panel-description">{{posts.length}} posts currently stored.</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>Title</th><th>Category</th><th>Published</th><th></th></tr></thead>
+      <tbody>
+        {{#each posts}}
+          <tr>
+            <td><strong>{{this.title}}</strong><span class="blog-admin-slug">{{this.slug}}</span></td>
+            <td>{{this.category}}</td>
+            <td>{{formatDate this.createdAt}}</td>
+            <td>
+              <form method="post" action="/admin/blogs/{{this._id}}/delete" onsubmit="return confirm('Delete this blog post?')">
+                <button class="table-action blog-delete-button" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {{else}}
+          <tr><td class="table-empty" colspan="4">No articles yet. Add one using the form above.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{> admin-footer}}

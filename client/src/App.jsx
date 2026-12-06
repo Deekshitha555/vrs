@@ -4,7 +4,6 @@ import { MovingBorder } from "./components/ui/moving-border.jsx";
 import { Spotlight } from "./components/ui/spotlight.jsx";
 import { TextGenerateEffect } from "./components/ui/text-generate-effect.jsx";
 import {
-  blogPosts,
   eventOccasions,
   faqs,
   footerServices,
@@ -730,6 +729,34 @@ function SocialUpdates() {
 }
 
 function BlogHighlights() {
+  const [posts, setPosts] = useState([]);
+  const [status, setStatus] = useState("loading");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadBlogPosts() {
+      try {
+        const response = await fetch(apiUrl("/api/blogs"), { signal: controller.signal });
+        if (!response.ok) throw new Error(`Blog request failed (${response.status})`);
+        const result = await response.json();
+        if (!Array.isArray(result.data)) {
+          throw new Error("The blog response was not in the expected format.");
+        }
+        setPosts(result.data);
+        setStatus("ready");
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Could not load homepage blog posts:", error);
+          setStatus("error");
+        }
+      }
+    }
+
+    loadBlogPosts();
+    return () => controller.abort();
+  }, []);
+
   return (
     <section className="section blog-highlights" id="blog">
       <div className="container">
@@ -740,21 +767,24 @@ function BlogHighlights() {
           </div>
           <a className="text-link" href="#page/blog">View all insights <ArrowIcon /></a>
         </div>
-        <div className="blog-highlight-grid">
-          {blogPosts.map((post, index) => (
+        {status === "loading" && <div className="services-message" role="status">Loading insights…</div>}
+        {status === "error" && <div className="services-message error-message" role="alert">We couldn’t load the latest insights.</div>}
+        {status === "ready" && posts.length === 0 && <div className="services-message">New insights are coming soon.</div>}
+        {status === "ready" && posts.length > 0 && <div className="blog-highlight-grid">
+          {posts.slice(0, 3).map((post, index) => (
             <article className={`blog-highlight-card blog-highlight-${index + 1}`} key={post.slug}>
               <a className="blog-highlight-image" href={`#page/blog/${post.slug}`}>
                 <img src={post.image} alt="" loading="lazy" />
               </a>
               <div className="blog-highlight-copy">
-                <div className="blog-meta">{post.category}<span />{post.date}</div>
+                <div className="blog-meta">{post.category}<span />{new Date(post.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</div>
                 <h3><a href={`#page/blog/${post.slug}`}>{post.title}</a></h3>
                 <p>{post.excerpt}</p>
                 <a className="text-link" href={`#page/blog/${post.slug}`}>Read the guide <ArrowIcon /></a>
               </div>
             </article>
           ))}
-        </div>
+        </div>}
       </div>
     </section>
   );
@@ -891,7 +921,7 @@ function getPageTitle(route) {
     return `${regions.find((region) => region.id === page)?.label || "Regional rentals"} | VRS Technologies`;
   }
   if (page === "blog" && slug) {
-    return `${blogPosts.find((post) => post.slug === slug)?.title || "Insights"} | VRS Technologies`;
+    return `Insights | VRS Technologies`;
   }
   if (page === "service" && slug) {
     const service = footerServices.find((item) => item.slug === slug);

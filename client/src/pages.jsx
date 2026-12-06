@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  blogPosts,
   footerServices,
   quickLinks,
   regions,
@@ -163,25 +162,73 @@ function ContactPage() {
 }
 
 function BlogPage({ slug }) {
-  const post = slug ? blogPosts.find((item) => item.slug === slug) : null;
+  const [posts, setPosts] = useState([]);
+  const [post, setPost] = useState(null);
+  const [status, setStatus] = useState("loading");
 
-  if (slug && !post) {
-    return <NotFoundPage />;
+  useEffect(() => {
+    const controller = new AbortController();
+    setPosts([]);
+    setPost(null);
+    setStatus("loading");
+
+    async function loadBlog() {
+      try {
+        const path = slug ? `/api/blogs/${encodeURIComponent(slug)}` : "/api/blogs";
+        const response = await fetch(apiUrl(path), { signal: controller.signal });
+        if (response.status === 404 && slug) {
+          setStatus("not-found");
+          return;
+        }
+        if (!response.ok) throw new Error(`Blog request failed (${response.status})`);
+        const result = await response.json();
+        if (slug) {
+          if (!result.data || typeof result.data.content !== "string") {
+            throw new Error("The blog response was not in the expected format.");
+          }
+          setPost(result.data);
+        } else {
+          if (!Array.isArray(result.data)) {
+            throw new Error("The blog response was not in the expected format.");
+          }
+          setPosts(result.data);
+        }
+        setStatus("ready");
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Could not load blog posts:", error);
+          setStatus("error");
+        }
+      }
+    }
+
+    loadBlog();
+    return () => controller.abort();
+  }, [slug]);
+
+  if (status === "loading") {
+    return <section className="page-section"><div className="container services-message" role="status">Loading insights…</div></section>;
   }
 
-  if (post) {
+  if (status === "error") {
+    return <section className="page-section"><div className="container services-message error-message" role="alert">We couldn’t load the blog posts. Please try again in a moment.</div></section>;
+  }
+
+  if (status === "not-found") return <NotFoundPage />;
+
+  if (slug && post) {
     return (
       <>
         <PageIntro
-          eyebrow={`${post.category} · ${post.date}`}
+          eyebrow={`${post.category} · ${new Date(post.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}`}
           title={post.title}
           accent=""
           description={post.excerpt}
         />
         <article className="article-page container">
-          <img src={post.image} alt="" />
+          <img src={post.image} alt={post.title} />
           <div className="article-copy">
-            {post.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            {post.content.split(/\r?\n\s*\r?\n/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
             <a className="text-link" href="#page/blog">Back to all insights <ArrowIcon /></a>
           </div>
         </article>
@@ -195,23 +242,24 @@ function BlogPage({ slug }) {
         eyebrow="Ideas for what’s next"
         title="Useful notes for"
         accent="better setups."
-        description="Original guides for planning equipment, preparing teams and making events run smoothly."
+        description="Practical notes from the VRS team for planning equipment, preparing teams and making events run smoothly."
       />
       <section className="page-section">
         <div className="container blog-grid">
-          {blogPosts.map((item) => (
+          {posts.map((item) => (
             <article className="blog-card" key={item.slug}>
               <a className="blog-image" href={`#page/blog/${item.slug}`}>
                 <img src={item.image} alt="" loading="lazy" />
               </a>
               <div className="blog-card-copy">
-                <div className="blog-meta">{item.category}<span />{item.date}</div>
+                <div className="blog-meta">{item.category}<span />{new Date(item.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</div>
                 <h2><a href={`#page/blog/${item.slug}`}>{item.title}</a></h2>
                 <p>{item.excerpt}</p>
                 <a className="text-link" href={`#page/blog/${item.slug}`}>Read the guide <ArrowIcon /></a>
               </div>
             </article>
           ))}
+          {posts.length === 0 && <p className="services-message">New insights are coming soon.</p>}
         </div>
       </section>
     </>
@@ -259,6 +307,103 @@ function ServicePage({ slug }) {
   const service = footerServices.find((item) => item.slug === slug);
   if (!service) return <NotFoundPage />;
   const title = `${service.label} rental`;
+
+  if (slug === "stage-rental") {
+    const categories = [
+      { label: "Stage rental", slug: "stage-rental", active: true, icon: "▣" },
+      { label: "LED & Display", slug: "led-screen-rental", icon: "▧" },
+      { label: "Computer & Laptop", slug: "laptop-rental", icon: "▰" },
+      { label: "Printer & Copier", slug: "printer-rental", icon: "▤" },
+      { label: "Projector rental", slug: "projector-rental", icon: "◫" },
+      { label: "IT infrastructure", slug: "server-rental", icon: "▦" },
+    ];
+    const stageOptions = [
+      { label: "Stage Rental", image: "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=500&q=80" },
+      { label: "Truss Rental", image: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=500&q=80" },
+      { label: "Light Rental", image: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=500&q=80" },
+      { label: "DJ Rental", image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=500&q=80" },
+      { label: "Sound Rental", image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=500&q=80" },
+      { label: "Audio Visual Rental", image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=500&q=80" },
+    ];
+
+    return (
+      <>
+        <section className="stage-hero">
+          <img
+            className="stage-hero-image"
+            src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1800&q=88"
+            alt="Professional modular stage setup for a live event"
+          />
+          <div className="stage-hero-overlay" />
+          <div className="container stage-hero-inner">
+            <div className="stage-hero-copy">
+              <div className="eyebrow eyebrow-light"><span className="eyebrow-dot" /> VRS IT &amp; AV Rentals</div>
+              <h1>Premium Stage<br /><span>Dubai for Every Event</span></h1>
+              <div className="stage-trust-grid">
+                <div><strong>17+ Years of<br />Experience</strong><span>Proven UAE expertise.</span></div>
+                <div><strong>Scalable Spaces</strong><span>Adaptable to any room size.</span></div>
+                <div><strong>Quality Guaranteed</strong><span>Trusted, reliable equipment.</span></div>
+              </div>
+            </div>
+            <aside className="stage-enquiry">
+              <h2>Reach Out for Quick Assistance</h2>
+              <span>Premium AV Rentals in Dubai, UAE</span>
+              <label>Your Name<input type="text" placeholder="Full name" /></label>
+              <label>Phone Number<input type="tel" placeholder="+971" /></label>
+              <label>Message<textarea rows="3" placeholder="Your message (optional)" /></label>
+              <a className="button button-dark" href="#page/contact">Send a Quote <ArrowIcon /></a>
+            </aside>
+          </div>
+          <div className="container stage-category-wrap">
+            <nav className="stage-category-menu" aria-label="AV rental categories">
+              <div className="stage-category-list">
+                {categories.map((category) => (
+                  <a
+                    key={category.slug}
+                    className={category.active ? "active" : ""}
+                    href={`#page/service/${category.slug}`}
+                  >
+                    <span>{category.icon}</span>{category.label}<b>›</b>
+                  </a>
+                ))}
+              </div>
+              <div className="stage-option-grid">
+                {stageOptions.map((option) => (
+                  <a
+                    key={option.label}
+                    href={option.label === "Stage Rental" ? "#page/service/stage-rental" : "#services"}
+                  >
+                    <img src={option.image} alt="" loading="lazy" />
+                    <strong>{option.label}</strong>
+                  </a>
+                ))}
+              </div>
+            </nav>
+          </div>
+        </section>
+        <section className="stage-content-section">
+          <div className="container service-detail-layout">
+            <div className="service-detail-copy">
+              <div className="eyebrow"><span className="eyebrow-dot" /> Stage &amp; event production</div>
+              <h2>Expert Stage Rental in Dubai for Corporate Events and Live Shows</h2>
+              <p>VRS provides complete stage solutions that combine LED walls, sound systems, projectors, lighting, rigging and truss structures into one integrated setup.</p>
+              <p>Our certified team supports stage design, installation, testing, technical operations and dismantling for conferences, exhibitions, award ceremonies and concerts.</p>
+              <a className="button button-orange" href="#page/contact">Request availability <ArrowIcon /></a>
+            </div>
+            <div className="service-detail-list">
+              <h3>Complete stage support</h3>
+              <ul>
+                <li>Venue assessment and stage planning</li>
+                <li>LED, projection and audio integration</li>
+                <li>Truss, rigging and lighting setup</li>
+                <li>On-site technical support and dismantling</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  }
 
   return (
     <>

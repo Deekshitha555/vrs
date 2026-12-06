@@ -103,6 +103,8 @@ approved, locally managed brand assets before production if required.
 
 - `GET /api/health` — API and database status
 - `GET /api/services` — active rental services
+- `GET /api/blogs` — published articles
+- `GET /api/blogs/:slug` — one published article
 - `POST /api/contact` — validate and save a project enquiry, with an optional SMTP notification
 
 SMTP configuration is documented in `server/.env.example`; credentials should
@@ -112,9 +114,12 @@ only be stored in the local environment file, never committed.
 
 The server-rendered Handlebars admin panel is available at
 `http://localhost:5000/auth/login` after the API starts. Successful sign-in
-opens `/admin`, where project enquiries submitted through the public form can
-be reviewed in a dashboard, paginated list, and detail view. Admin sessions
-are stored in the selected MongoDB database.
+opens `/admin`, where project enquiries can be reviewed and blog articles can
+be created in `/admin/blogs`. Published articles are stored in MongoDB and
+automatically appear on the public homepage and Insights page. Add a title,
+category, short description, cover image URL, and article text; separate
+paragraphs with blank lines. Admin sessions are stored in the selected MongoDB
+database.
 
 The server selects its MongoDB URL, database name, and port from `NODE_ENV`:
 

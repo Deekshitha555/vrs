@@ -8,6 +8,7 @@ const expressSession = require("express-session");
 const registerHelpers = require("./helpers/helpers");
 const servicesRouter = require("./routes/services");
 const contactRouter = require("./routes/contact");
+const blogsRouter = require("./routes/blogs");
 const adminAuthRouter = require("./routes/adminRoutes/adminAuthRouter");
 const adminRouter = require("./routes/adminRoutes/adminRouter");
 const isAdmin = require("./middleWare/isAdmin");
@@ -106,6 +107,7 @@ function createApp({ sessionStore, initialize, app: appInstance }) {
   });
 
   app.use("/api/services", servicesRouter);
+  app.use("/api/blogs", blogsRouter);
   app.use("/api/contact", contactRouter);
   app.use("/auth", adminAuthRouter);
   app.use("/admin", isAdmin, adminRouter);

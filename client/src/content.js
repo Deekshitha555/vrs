@@ -156,54 +156,6 @@ export const faqs = [
   },
 ];
 
-export const blogPosts = [
-  {
-    slug: "plan-a-smoother-event-technology-setup",
-    title: "A practical checklist for event technology planning",
-    date: "05 Dec 2026",
-    category: "Event planning",
-    excerpt:
-      "A clear plan for screens, sound, power and setup timing helps teams avoid last-minute surprises.",
-    image:
-      "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80",
-    paragraphs: [
-      "Start with the room and the audience. A screen that looks large on a specification sheet may feel small from the back row, and a microphone plan changes when speakers move around.",
-      "Write down the agenda, venue access times and the equipment each session needs. Include connection types, power locations and a named person who can make decisions on site.",
-      "Finally, leave time for a sound check and a full presentation test. Sharing these details early gives your rental partner a better chance to prepare the right kit.",
-    ],
-  },
-  {
-    slug: "choosing-the-right-laptop-rental-plan",
-    title: "How to prepare laptops for a temporary team",
-    date: "18 Nov 2026",
-    category: "IT rentals",
-    excerpt:
-      "Think through software, access, connectivity and handover before devices arrive.",
-    image:
-      "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1000&q=80",
-    paragraphs: [
-      "Make a simple device list before requesting laptops: how many people need them, which applications are required and whether users need the same setup.",
-      "Check account access, network requirements and any peripherals in advance. If the devices are used at a venue, confirm that Wi-Fi and power are available where the team will work.",
-      "A planned handover makes setup easier. Decide who will receive the equipment, how it will be counted and when it needs to be returned.",
-    ],
-  },
-  {
-    slug: "make-displays-easier-to-see",
-    title: "Making presentation displays work for the whole room",
-    date: "02 Nov 2026",
-    category: "AV guide",
-    excerpt:
-      "Room layout, viewing distance and ambient light all influence the display you need.",
-    image:
-      "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1000&q=80",
-    paragraphs: [
-      "Begin with the farthest seat and the material being shown. Small text, detailed charts and video have different viewing needs.",
-      "Consider daylight, stage lighting and where the display can be placed without blocking sightlines. For wider spaces, more than one screen may be easier to view than a single display at the front.",
-      "Share a room plan or a few venue photos when you ask for advice. They help the team understand the space and recommend a practical arrangement.",
-    ],
-  },
-];
-
 export const quickLinks = [
   { label: "About us", href: "#page/about" },
   { label: "IT equipment rentals", href: "#services" },
