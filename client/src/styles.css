@@ -1516,6 +1516,101 @@ p {
   line-height: 1;
 }
 
+.partner-section {
+  overflow: hidden;
+  padding-block: 74px 82px;
+  background:
+    radial-gradient(ellipse at 50% 0, var(--surface-tint), transparent 58%),
+    var(--surface-subtle);
+}
+
+.partner-heading {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.partner-heading .eyebrow {
+  justify-content: center;
+}
+
+.partner-heading h2 {
+  margin: 12px 0 8px;
+  color: var(--text-primary);
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(30px, 3.8vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+}
+
+.partner-heading h2 span {
+  color: var(--orange);
+}
+
+.partner-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.partner-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.partner-marquee-track,
+.partner-logo-group {
+  display: flex;
+  width: max-content;
+  align-items: center;
+}
+
+.partner-marquee-track {
+  animation: partner-marquee-scroll 32s linear infinite;
+}
+
+.partner-marquee:hover .partner-marquee-track,
+.partner-marquee:focus-within .partner-marquee-track {
+  animation-play-state: paused;
+}
+
+.partner-logo-group {
+  gap: 18px;
+  padding-right: 18px;
+}
+
+.partner-logo-card {
+  display: grid;
+  width: 230px;
+  height: 92px;
+  flex: 0 0 230px;
+  place-items: center;
+  padding: 18px 28px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px var(--surface-shadow);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.partner-logo-card:hover {
+  transform: translateY(-4px);
+  border-color: #e9712466;
+  box-shadow: 0 14px 30px var(--surface-shadow-strong);
+}
+
+.partner-logo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@keyframes partner-marquee-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 .site-footer {
   background: #0c1522;
   color: white;
@@ -2078,16 +2173,13 @@ p {
 }
 
 .region-flag {
-  display: grid;
-  width: 23px;
-  height: 23px;
+  display: block;
+  width: 25px;
+  height: 17px;
   flex: 0 0 auto;
-  place-items: center;
   border: 1px solid #d6dbe2;
-  border-radius: 50%;
+  border-radius: 2px;
   background: #fff;
-  font-size: 15px;
-  line-height: 1;
 }
 
 .region-chevron {
@@ -3406,8 +3498,7 @@ p {
 
   .region-flag {
     width: 21px;
-    height: 21px;
-    font-size: 13px;
+    height: 15px;
   }
 
   .region-options {

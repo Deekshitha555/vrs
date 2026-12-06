@@ -70,6 +70,24 @@ const highlights = [
   { value: "4", label: "regions served" },
 ];
 
+const reviewPlatforms = [
+  {
+    name: "GoodFirms",
+    logo: "https://www.vrstech.com/wp-content/uploads/2026/06/good-firms-logo-2.webp",
+    href: "https://www.goodfirms.co/company/vrs-technologies-llc",
+  },
+  {
+    name: "Cloudtango",
+    logo: "https://www.vrstech.com/wp-content/uploads/2026/06/cloud-tango-3.webp",
+    href: "https://www.cloudtango.net/providers/4060/vrs-technologies-llc",
+  },
+  {
+    name: "Trustpilot",
+    logo: "https://www.vrstech.com/wp-content/uploads/2026/06/trustpilot-logo-revised.webp",
+    href: "https://www.trustpilot.com/review/vrstech.com",
+  },
+];
+
 function ArrowIcon({ diagonal = false }) {
   return (
     <svg
@@ -113,6 +131,42 @@ function ThemeIcon({ mode }) {
   );
 }
 
+function RegionFlag({ code }) {
+  return (
+    <svg className="region-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">
+      {code === "AE" && (
+        <>
+          <rect width="30" height="20" fill="#fff" />
+          <rect width="30" height="6.67" fill="#00843d" />
+          <rect y="13.33" width="30" height="6.67" fill="#111" />
+          <rect width="7" height="20" fill="#ef3340" />
+        </>
+      )}
+      {code === "SA" && (
+        <>
+          <rect width="30" height="20" fill="#006c35" />
+          <text x="15" y="8.5" fill="#fff" fontSize="3.1" textAnchor="middle" direction="rtl">
+            لا إله إلا الله
+          </text>
+          <text x="15" y="11.5" fill="#fff" fontSize="2.8" textAnchor="middle" direction="rtl">
+            محمد رسول الله
+          </text>
+          <path d="M7 15h17c-1.6 1.6-3.1 1.8-4.9.4M8 16.8l1.5-1.8" fill="none" stroke="#fff" strokeWidth=".8" />
+        </>
+      )}
+      {code === "IN" && (
+        <>
+          <rect width="30" height="6.67" fill="#ff9933" />
+          <rect y="6.67" width="30" height="6.66" fill="#fff" />
+          <rect y="13.33" width="30" height="6.67" fill="#138808" />
+          <circle cx="15" cy="10" r="2.1" fill="none" stroke="#000080" strokeWidth=".55" />
+          <path d="M15 7.8v4.4m-2.2-2.2h4.4m-3.75-1.55 3.1 3.1m0-3.1-3.1 3.1" stroke="#000080" strokeWidth=".35" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 const themeModes = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
@@ -152,7 +206,7 @@ function RegionPicker({ selectedRegion, onSelect }) {
         aria-controls="region-options"
         onClick={() => setOpen((value) => !value)}
       >
-        <span className="region-flag" aria-hidden="true">{selected.flag}</span>
+        <RegionFlag code={selected.flagCode} />
         <span>{selected.label}</span>
         <span className="region-chevron" aria-hidden="true">{open ? "⌃" : "⌄"}</span>
       </button>
@@ -168,7 +222,7 @@ function RegionPicker({ selectedRegion, onSelect }) {
               window.location.hash = `market/${region.id}`;
             }}
           >
-            <span className="region-flag" aria-hidden="true">{region.flag}</span>
+            <RegionFlag code={region.flagCode} />
             <span>{region.label}</span>
           </button>
         ))}
@@ -196,8 +250,8 @@ function Header({ themeMode, setThemeMode, selectedRegion, setSelectedRegion }) 
       </div>
       <div className="container nav-wrap">
         <a className="brand" href="#home" aria-label="VRS Technologies home">
-          <img className="brand-logo brand-logo-light" src="/vrs-logo-light.png" alt="VRS Technologies" />
-          <img className="brand-logo brand-logo-dark" src="/vrs-logo-dark.png" alt="VRS Technologies" />
+          <img className="brand-logo brand-logo-light" src="/vrs-logo-dark.png" alt="VRS Technologies" />
+          <img className="brand-logo brand-logo-dark" src="/vrs-logo-light.png" alt="VRS Technologies" />
         </a>
         <button
           className="menu-toggle"
@@ -650,6 +704,48 @@ function WhyVrs() {
   );
 }
 
+function PartnerSection() {
+  function renderPlatforms(isDuplicate = false) {
+    return (
+      <div
+        className="partner-logo-group"
+        aria-hidden={isDuplicate ? "true" : undefined}
+      >
+        {reviewPlatforms.map((platform) => (
+          <a
+            className="partner-logo-card"
+            href={platform.href}
+            key={platform.name}
+            target="_blank"
+            rel="noreferrer"
+            tabIndex={isDuplicate ? -1 : undefined}
+          >
+            <img src={platform.logo} alt={isDuplicate ? "" : platform.name} loading="lazy" />
+          </a>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <section className="partner-section" aria-labelledby="partner-heading">
+      <div className="container">
+        <div className="partner-heading">
+          <div className="eyebrow"><span className="eyebrow-dot" /> Independent review platforms</div>
+          <h2 id="partner-heading">Good work gets <span>noticed.</span></h2>
+          <p>Explore what clients are saying about VRS on trusted review platforms.</p>
+        </div>
+        <div className="partner-marquee">
+          <div className="partner-marquee-track">
+            {renderPlatforms()}
+            {renderPlatforms(true)}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function FaqSection() {
   return (
     <section className="section faq-section" id="faq">
@@ -1021,6 +1117,7 @@ export default function App() {
           <Occasions />
           <Workflow />
           <WhyVrs />
+          <PartnerSection />
           <FaqSection />
           <SocialUpdates />
           <BlogHighlights />
