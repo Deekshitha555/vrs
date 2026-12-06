@@ -145,44 +145,25 @@ img {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  min-width: 210px;
+  min-width: 230px;
 }
 
-.brand-mark {
-  display: grid;
-  width: 52px;
-  height: 52px;
-  place-items: center;
-  border: 2px solid var(--orange);
-  border-radius: 50%;
-  color: var(--text-primary);
-  font-family: "Manrope", sans-serif;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -1.5px;
-  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 5px var(--line);
+.brand-logo {
+  width: 230px;
+  height: 70px;
+  object-fit: contain;
 }
 
-.brand-copy {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
+.brand-logo-dark {
+  display: none;
 }
 
-.brand-copy strong {
-  color: var(--text-primary);
-  font-family: "Manrope", sans-serif;
-  font-size: 16px;
-  font-weight: 800;
+:root[data-theme="dark"] .brand-logo-light {
+  display: none;
 }
 
-.brand-copy small {
-  margin-top: 5px;
-  color: var(--text-faint);
-  font-size: 7px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+:root[data-theme="dark"] .brand-logo-dark {
+  display: block;
 }
 
 .main-nav {
@@ -1675,18 +1656,9 @@ p {
     height: 72px;
   }
 
-  .brand-mark {
-    width: 43px;
-    height: 43px;
-    font-size: 15px;
-  }
-
-  .brand-copy strong {
-    font-size: 14px;
-  }
-
-  .brand-copy small {
-    font-size: 6px;
+  .brand-logo {
+    width: 190px;
+    height: 58px;
   }
 
   .menu-toggle {

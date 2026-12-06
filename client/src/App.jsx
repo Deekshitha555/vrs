@@ -196,11 +196,8 @@ function Header({ themeMode, setThemeMode, selectedRegion, setSelectedRegion }) 
       </div>
       <div className="container nav-wrap">
         <a className="brand" href="#home" aria-label="VRS Technologies home">
-          <span className="brand-mark">VRS</span>
-          <span className="brand-copy">
-            <strong>Technologies</strong>
-            <small>VISUALISE · REINVENT · SUPERSIZE</small>
-          </span>
+          <img className="brand-logo brand-logo-light" src="/vrs-logo-light.png" alt="VRS Technologies" />
+          <img className="brand-logo brand-logo-dark" src="/vrs-logo-dark.png" alt="VRS Technologies" />
         </a>
         <button
           className="menu-toggle"
