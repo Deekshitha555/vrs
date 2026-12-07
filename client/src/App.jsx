@@ -18,6 +18,35 @@ import { RoutedPage } from "./pages.jsx";
 const fallbackImage =
   "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=85";
 
+const serviceImages = {
+  "laptop-rental":
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85",
+  "led-screen-rental":
+    "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=85",
+  "av-rental":
+    "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=85",
+  "led-tv-rental":
+    "https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=900&q=85",
+  "projector-rental":
+    "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=85",
+  "server-rental":
+    "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=85",
+  "sound-rental":
+    "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=85",
+  "stage-rental":
+    "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=85",
+  "truss-rigging-rental":
+    "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=85",
+  "light-rental":
+    "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=900&q=85",
+  "dj-rental":
+    "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=85",
+  "macbook-rental":
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85",
+  "printer-rental":
+    "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=85",
+};
+
 const slides = [
   {
     eyebrow: "VRS IT Rentals",
@@ -88,6 +117,36 @@ const reviewPlatforms = [
   },
 ];
 
+const clientReviews = [
+  {
+    name: "shanilkumar p.m",
+    quote:
+      "Excellent laptop and service , much appreciated VRS TECHNOLOGY , highly recommended",
+  },
+  {
+    name: "Wilbur Smith",
+    quote:
+      "Good quality service, and speedy responses on WhatsApp which made life so easy as it was a last minute request.",
+  },
+  {
+    name: "Hashir Mohamed",
+    quote:
+      "Thank you, Uday, for the prompt delivery and swift technical support. Your quick assistance made our work much smoother and more efficient. Really appreciate your support!",
+  },
+  {
+    name: "BJIBJOU",
+    quote:
+      "Very efficient and professional service, it’s the second time I’m renting a MacBook.",
+  },
+];
+
+const countries = [
+  { code: "AE", name: "United Arab Emirates", detail: "UAE" },
+  { code: "SA", name: "Saudi Arabia", detail: "KSA" },
+  { code: "QA", name: "Qatar", detail: "Qatar" },
+  { code: "IN", name: "India", detail: "India" },
+];
+
 function ArrowIcon({ diagonal = false }) {
   return (
     <svg
@@ -152,6 +211,12 @@ function RegionFlag({ code }) {
             محمد رسول الله
           </text>
           <path d="M7 15h17c-1.6 1.6-3.1 1.8-4.9.4M8 16.8l1.5-1.8" fill="none" stroke="#fff" strokeWidth=".8" />
+        </>
+      )}
+      {code === "QA" && (
+        <>
+          <rect width="30" height="20" fill="#8a1538" />
+          <path d="M0 0h9l3 2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3 2H0z" fill="#fff" />
         </>
       )}
       {code === "IN" && (
@@ -468,6 +533,20 @@ function Services() {
   const [services, setServices] = useState([]);
   const [status, setStatus] = useState("loading");
 
+  function updateCardTilt(event) {
+    if (event.pointerType !== "mouse") return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    event.currentTarget.style.setProperty("--tilt-x", `${(0.5 - y) * 9}deg`);
+    event.currentTarget.style.setProperty("--tilt-y", `${(x - 0.5) * 9}deg`);
+  }
+
+  function resetCardTilt(event) {
+    event.currentTarget.style.removeProperty("--tilt-x");
+    event.currentTarget.style.removeProperty("--tilt-y");
+  }
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -496,7 +575,7 @@ function Services() {
   }, []);
 
   return (
-    <section className="section services-section" id="services">
+    <section className="section services-section motion-reveal" id="services">
       <div className="container">
         <div className="section-heading">
           <div>
@@ -521,10 +600,21 @@ function Services() {
             {services.map((service, index) => (
               <BentoGridItem
                 as="a"
-                className="service-card"
+                className="service-card card-reveal"
                 href={`#page/service/${service.slug}`}
                 key={service.slug}
+                style={{ "--card-reveal-delay": `${(index % 4) * 90}ms` }}
+                onPointerMove={updateCardTilt}
+                onPointerLeave={resetCardTilt}
               >
+                <img
+                  className="service-card-image"
+                  src={serviceImages[service.slug] || fallbackImage}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                />
                 <span className="service-number">{String(index + 1).padStart(2, "0")}</span>
                 <span className="service-icon-wrap"><ServiceIcon name={service.name} /></span>
                 <strong>{service.name}</strong>
@@ -579,6 +669,58 @@ function About() {
   );
 }
 
+function CountriesSection() {
+  const [revealedCountry, setRevealedCountry] = useState("");
+
+  return (
+    <section className="section countries-section motion-reveal" aria-labelledby="countries-heading">
+      <div className="container">
+        <div className="section-heading">
+          <div>
+            <div className="eyebrow"><span className="eyebrow-dot" /> Across the region</div>
+            <h2 id="countries-heading">One team.<br /><span>Four countries.</span></h2>
+          </div>
+          <div className="section-heading-aside">
+            <p>VRS Technologies supports projects across the UAE, Saudi Arabia, Qatar and India.</p>
+            <span className="country-hint">Drag a card or tap to reveal our name.</span>
+          </div>
+        </div>
+        <div className="country-grid">
+          {countries.map((country, index) => {
+            const isRevealed = revealedCountry === country.code;
+            return (
+              <button
+                className={`country-card card-reveal${isRevealed ? " is-revealed" : ""}`}
+                type="button"
+                key={country.code}
+                style={{ "--card-reveal-delay": `${index * 90}ms` }}
+                draggable="true"
+                aria-pressed={isRevealed}
+                aria-label={`${country.name}. Drag or tap to reveal VRS Technologies.`}
+                onClick={() => setRevealedCountry(isRevealed ? "" : country.code)}
+                onDragStart={(event) => {
+                  event.dataTransfer.effectAllowed = "copy";
+                  event.dataTransfer.setData("text/plain", `VRS Technologies — ${country.name}`);
+                  setRevealedCountry(country.code);
+                }}
+                onDragEnd={() => setRevealedCountry("")}
+              >
+                <span className="country-card-top">
+                  <RegionFlag code={country.code} />
+                  <span>{country.detail}</span>
+                </span>
+                <strong>{country.name}</strong>
+                <span className="country-card-caption">IT, AV &amp; event technology</span>
+                <span className="country-reveal" aria-hidden="true">VRS Technologies</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Occasions() {
   return (
     <section className="section occasions-section" id="occasions">
@@ -592,7 +734,11 @@ function Occasions() {
         </div>
         <div className="occasion-grid">
           {eventOccasions.map((occasion, index) => (
-            <article className="occasion-card" key={occasion.title}>
+            <article
+              className="occasion-card card-reveal"
+              key={occasion.title}
+              style={{ "--card-reveal-delay": `${(index % 4) * 90}ms` }}
+            >
               <img src={occasion.image} alt="" loading="lazy" />
               <div className="occasion-overlay" />
               <span className="occasion-number">{String(index + 1).padStart(2, "0")}</span>
@@ -613,7 +759,7 @@ function Occasions() {
 
 function Solutions() {
   return (
-    <section className="section solutions-section" id="solutions">
+    <section className="section solutions-section motion-reveal" id="solutions">
       <div className="container">
         <div className="section-heading">
           <div>
@@ -627,7 +773,12 @@ function Solutions() {
         </div>
         <div className="solutions-grid">
           {solutionCards.map((item, index) => (
-            <a className="solution-card" href={`#page/service/${item.service}`} key={item.title}>
+            <a
+              className="solution-card card-reveal"
+              href={`#page/service/${item.service}`}
+              key={item.title}
+              style={{ "--card-reveal-delay": `${(index % 4) * 90}ms` }}
+            >
               <img src={item.image} alt={item.alt} loading="lazy" />
               <span className="solution-number">0{index + 1}</span>
               <div className="solution-caption">
@@ -746,6 +897,43 @@ function PartnerSection() {
   );
 }
 
+function Testimonials() {
+  return (
+    <section className="section testimonials-section motion-reveal" aria-labelledby="testimonials-heading">
+      <div className="container">
+        <div className="testimonials-heading">
+          <div className="eyebrow"><span className="eyebrow-dot" /> Notes from our clients</div>
+          <h2 id="testimonials-heading">Good people. <span>Good word.</span></h2>
+          <p>Recent Google reviews featured on the official VRS Technologies website.</p>
+        </div>
+        <div className="testimonial-grid">
+          {clientReviews.map((review, index) => (
+            <figure
+              className="testimonial-card card-reveal"
+              key={review.name}
+              style={{ "--card-reveal-delay": `${index * 90}ms` }}
+            >
+              <div className="testimonial-stars" role="img" aria-label="5 out of 5 stars">
+                {Array.from({ length: 5 }, (_, index) => (
+                  <span key={index} aria-hidden="true">★</span>
+                ))}
+              </div>
+              <blockquote>“{review.quote}”</blockquote>
+              <figcaption>
+                <span className="testimonial-avatar" aria-hidden="true">{review.name.charAt(0)}</span>
+                <span><strong>{review.name}</strong><small>Google review</small></span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <a className="text-link testimonials-source" href="https://www.vrstech.com/" target="_blank" rel="noreferrer">
+          See the official VRS website <ArrowIcon diagonal />
+        </a>
+      </div>
+    </section>
+  );
+}
+
 function FaqSection() {
   return (
     <section className="section faq-section" id="faq">
@@ -805,8 +993,15 @@ function SocialUpdates() {
           <p className="section-lead">Visit our channels for company updates, practical ideas and event inspiration.</p>
         </div>
         <div className="social-update-grid">
-          {channels.map((channel) => (
-            <a className="social-update-card" href={channel.href} key={channel.label} target="_blank" rel="noreferrer">
+          {channels.map((channel, index) => (
+            <a
+              className="social-update-card card-reveal"
+              href={channel.href}
+              key={channel.label}
+              target="_blank"
+              rel="noreferrer"
+              style={{ "--card-reveal-delay": `${index * 90}ms` }}
+            >
               <img src={channel.image} alt="" loading="lazy" />
               <div className="social-update-copy">
                 <span>{channel.label}</span>
@@ -865,7 +1060,11 @@ function BlogHighlights() {
         {status === "ready" && posts.length === 0 && <div className="services-message">New insights are coming soon.</div>}
         {status === "ready" && posts.length > 0 && <div className="blog-highlight-grid">
           {posts.slice(0, 3).map((post, index) => (
-            <article className={`blog-highlight-card blog-highlight-${index + 1}`} key={post.slug}>
+            <article
+              className={`blog-highlight-card blog-highlight-${index + 1} card-reveal`}
+              key={post.slug}
+              style={{ "--card-reveal-delay": `${index * 90}ms` }}
+            >
               <a className="blog-highlight-image" href={`#page/blog/${post.slug}`}>
                 <img src={post.image} alt="" loading="lazy" />
               </a>
@@ -1073,6 +1272,49 @@ export default function App() {
   }, [route]);
 
   useEffect(() => {
+    const revealSelector = ".motion-reveal, .card-reveal";
+    if (!("IntersectionObserver" in window)) {
+      document.querySelectorAll(revealSelector).forEach((element) => {
+        element.classList.add("is-visible");
+      });
+      return undefined;
+    }
+
+    document.documentElement.classList.add("motion-ready");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    );
+    const mutationObserver = new MutationObserver((records) => {
+      records.forEach((record) => {
+        record.addedNodes.forEach((node) => {
+          if (node instanceof Element) {
+            if (node.matches(revealSelector)) observer.observe(node);
+            node.querySelectorAll(revealSelector).forEach((element) => observer.observe(element));
+          }
+        });
+      });
+    });
+
+    document.querySelectorAll(revealSelector).forEach((element) => observer.observe(element));
+    mutationObserver.observe(document.querySelector("main") || document.body, {
+      childList: true,
+      subtree: true,
+    });
+    return () => {
+      observer.disconnect();
+      mutationObserver.disconnect();
+    };
+  }, [route]);
+
+  useEffect(() => {
     function syncRoute() {
       const nextRoute = readPageRoute();
       setRoute(nextRoute);
@@ -1114,9 +1356,11 @@ export default function App() {
           <Services />
           <Solutions />
           <About />
+          <CountriesSection />
           <Occasions />
           <Workflow />
           <WhyVrs />
+          <Testimonials />
           <PartnerSection />
           <FaqSection />
           <SocialUpdates />

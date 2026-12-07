@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   footerServices,
   quickLinks,
@@ -268,12 +268,63 @@ function BlogPage({ slug }) {
 
 function RegionPage({ id }) {
   const region = regions.find((item) => item.id === id);
+  const serviceGridRef = useRef(null);
+
+  useEffect(() => {
+    const cards = serviceGridRef.current?.querySelectorAll(".card-reveal");
+    if (!cards?.length) return undefined;
+
+    if (!("IntersectionObserver" in window)) {
+      cards.forEach((card) => card.classList.add("is-visible"));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    );
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [id]);
+
   if (!region) return <NotFoundPage />;
+
+  const serviceImages = [
+    "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=85",
+  ];
+
+  function updateCardTilt(event) {
+    if (event.pointerType !== "mouse") return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    event.currentTarget.style.setProperty("--tilt-x", `${(0.5 - y) * 8}deg`);
+    event.currentTarget.style.setProperty("--tilt-y", `${(x - 0.5) * 8}deg`);
+  }
+
+  function resetCardTilt(event) {
+    event.currentTarget.style.removeProperty("--tilt-x");
+    event.currentTarget.style.removeProperty("--tilt-y");
+  }
 
   return (
     <>
       <PageIntro
-        eyebrow={`${region.flag} ${region.country}`}
+        eyebrow={`Regional service area · ${region.country}`}
         title="Equipment and support"
         accent={`for ${region.country}.`}
         description={`Explore ${region.serviceType.toLowerCase()} and tell us about the location, timeline and equipment your project requires.`}
@@ -287,10 +338,23 @@ function RegionPage({ id }) {
             </div>
             <a className="button button-orange" href="#page/contact">Discuss a project <ArrowIcon /></a>
           </div>
-          <div className="region-service-grid">
+          <div className="region-service-grid" ref={serviceGridRef}>
             {footerServices.slice(0, 8).map((service, index) => (
-              <a className="region-service-card" href={`#page/service/${service.slug}`} key={service.slug}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
+              <a
+                className="region-service-card card-reveal"
+                href={`#page/service/${service.slug}`}
+                key={service.slug}
+                style={{ "--card-reveal-delay": `${(index % 4) * 90}ms` }}
+                onPointerMove={updateCardTilt}
+                onPointerLeave={resetCardTilt}
+              >
+                <img
+                  className="region-service-image"
+                  src={serviceImages[index]}
+                  alt=""
+                  loading="lazy"
+                />
+                <span className="region-service-number">{String(index + 1).padStart(2, "0")}</span>
                 <strong>{service.label}</strong>
                 <ArrowIcon diagonal />
               </a>
