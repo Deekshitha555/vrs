@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BentoGrid, BentoGridItem } from "./components/ui/bento-grid.jsx";
+import { InfiniteMovingCards } from "./components/ui/infinite-moving-cards.jsx";
+import { LampEffect } from "./components/ui/lamp-effect.jsx";
 import { MovingBorder } from "./components/ui/moving-border.jsx";
 import { Spotlight } from "./components/ui/spotlight.jsx";
 import { TextGenerateEffect } from "./components/ui/text-generate-effect.jsx";
@@ -57,6 +59,11 @@ const slides = [
     image: fallbackImage,
     imageAlt: "Live concert stage with lighting and a crowd",
     category: "Stage rental",
+    venueImage:
+      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=85",
+    venueImageAlt: "Open event space ready for a stage setup",
+    comparisonLabel: "Stage rental",
+    comparisonCaption: "Bring the stage to life.",
   },
   {
     eyebrow: "VRS IT Rentals",
@@ -68,6 +75,11 @@ const slides = [
       "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1400&q=85",
     imageAlt: "Concert production and staging",
     category: "Truss & rigging rental",
+    venueImage:
+      "https://images.unsplash.com/photo-1559223607-a43c990c692c?auto=format&fit=crop&w=1400&q=85",
+    venueImageAlt: "Exhibition venue ready for production equipment",
+    comparisonLabel: "Truss & rigging",
+    comparisonCaption: "Build up the show.",
   },
   {
     eyebrow: "VRS IT Rentals",
@@ -79,6 +91,11 @@ const slides = [
       "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=85",
     imageAlt: "Colourful lighting at a live music event",
     category: "Light rental",
+    venueImage:
+      "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1400&q=85",
+    venueImageAlt: "A training space ready for event lighting",
+    comparisonLabel: "Lighting",
+    comparisonCaption: "Set the mood with light.",
   },
   {
     eyebrow: "VRS IT Rentals",
@@ -90,6 +107,11 @@ const slides = [
       "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=85",
     imageAlt: "DJ and event production at a live show",
     category: "DJ rental",
+    venueImage:
+      "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1400&q=85",
+    venueImageAlt: "Conference venue before a DJ setup",
+    comparisonLabel: "DJ equipment",
+    comparisonCaption: "Ready to mix.",
   },
 ];
 
@@ -374,7 +396,34 @@ function Header({ themeMode, setThemeMode, selectedRegion, setSelectedRegion }) 
 
 function Hero() {
   const [activeSlide, setActiveSlide] = useState(0);
+  const [comparison, setComparison] = useState(48);
+  const [autoPlayEnabled, setAutoPlayEnabled] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   const slide = slides[activeSlide];
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotionPreference = () => setPrefersReducedMotion(motionPreference.matches);
+
+    motionPreference.addEventListener("change", updateMotionPreference);
+    return () => motionPreference.removeEventListener("change", updateMotionPreference);
+  }, []);
+
+  useEffect(() => {
+    if (!autoPlayEnabled || prefersReducedMotion) {
+      return undefined;
+    }
+
+    const timeout = window.setTimeout(() => {
+      setActiveSlide((current) => (current + 1) % slides.length);
+    }, 6500);
+
+    return () => window.clearTimeout(timeout);
+  }, [activeSlide, autoPlayEnabled, prefersReducedMotion]);
 
   function changeSlide(direction) {
     setActiveSlide((current) => (current + direction + slides.length) % slides.length);
@@ -418,7 +467,7 @@ function Hero() {
               Why VRS?
             </a>
           </div>
-          <div className="hero-controls" aria-label="Hero slides">
+          <div className="hero-controls" role="group" aria-label="Hero slide controls">
             <button
               type="button"
               onClick={() => changeSlide(-1)}
@@ -445,25 +494,57 @@ function Hero() {
             >
               <span aria-hidden="true">→</span>
             </button>
+            <button
+              type="button"
+              className="hero-autoplay-toggle"
+              onClick={() => setAutoPlayEnabled((enabled) => !enabled)}
+              aria-label={
+                prefersReducedMotion
+                  ? "Automatic slide changes are disabled by your reduced motion preference"
+                  : `${autoPlayEnabled ? "Pause" : "Resume"} automatic slide changes`
+              }
+              aria-pressed={autoPlayEnabled && !prefersReducedMotion}
+              disabled={prefersReducedMotion}
+            >
+              <span aria-hidden="true">{autoPlayEnabled ? "Ⅱ" : "▶"}</span>
+            </button>
           </div>
         </div>
         <div className="hero-visual">
-          <img
-            key={slide.image}
-            className="hero-image"
-            src={slide.image}
-            alt={slide.imageAlt}
-          />
-          <div className="image-label">
-            <span className="eyebrow-dot" />
-            {slide.category}
+          <div className="hero-compare" style={{ "--compare-position": `${comparison}%` }}>
+            <img
+              key={slide.venueImage}
+              className="hero-compare-image"
+              src={slide.venueImage}
+              alt={slide.venueImageAlt}
+            />
+            <img
+              key={`${slide.category}-${slide.image}`}
+              className="hero-compare-image hero-compare-after"
+              src={slide.image}
+              alt={slide.imageAlt}
+            />
+            <span className="hero-compare-label hero-compare-label-before">THE VENUE</span>
+            <span className="hero-compare-label hero-compare-label-after">
+              {slide.comparisonLabel}
+            </span>
+            <div className="hero-compare-divider" aria-hidden="true">
+              <span>↔</span>
+            </div>
+            <input
+              className="hero-compare-range"
+              type="range"
+              min="0"
+              max="100"
+              value={comparison}
+              onChange={(event) => setComparison(Number(event.target.value))}
+              aria-label={`Move the comparison divider between the venue and ${slide.category}`}
+              aria-valuetext={`${100 - comparison}% of the illustrative ${slide.category} image revealed`}
+            />
           </div>
           <div className="hero-image-caption">
-            <span>ONE PARTNER. ALL THE RIGHT GEAR.</span>
-            <strong>Ready when you are.</strong>
-          </div>
-          <div className="hero-orbit" aria-hidden="true">
-            <span>VRS</span>
+            <span>ILLUSTRATIVE SETUP</span>
+            <strong>{slide.comparisonCaption}</strong>
           </div>
         </div>
       </div>
@@ -900,18 +981,25 @@ function PartnerSection() {
 function Testimonials() {
   return (
     <section className="section testimonials-section motion-reveal" aria-labelledby="testimonials-heading">
-      <div className="container">
-        <div className="testimonials-heading">
-          <div className="eyebrow"><span className="eyebrow-dot" /> Notes from our clients</div>
-          <h2 id="testimonials-heading">Good people. <span>Good word.</span></h2>
-          <p>Recent Google reviews featured on the official VRS Technologies website.</p>
+      <LampEffect className="testimonials-lamp">
+        <div className="container">
+          <div className="testimonials-heading">
+            <div className="eyebrow"><span className="eyebrow-dot" /> Notes from our clients</div>
+            <h2 id="testimonials-heading">Good people. <span>Good word.</span></h2>
+            <p>Recent Google reviews featured on the official VRS Technologies website.</p>
+          </div>
         </div>
-        <div className="testimonial-grid">
-          {clientReviews.map((review, index) => (
+      </LampEffect>
+      <div className="container">
+        <InfiniteMovingCards
+          className="testimonial-moving-cards"
+          duration={46}
+          label="Client testimonials"
+        >
+          {clientReviews.map((review) => (
             <figure
-              className="testimonial-card card-reveal"
+              className="testimonial-card"
               key={review.name}
-              style={{ "--card-reveal-delay": `${index * 90}ms` }}
             >
               <div className="testimonial-stars" role="img" aria-label="5 out of 5 stars">
                 {Array.from({ length: 5 }, (_, index) => (
@@ -925,7 +1013,7 @@ function Testimonials() {
               </figcaption>
             </figure>
           ))}
-        </div>
+        </InfiniteMovingCards>
         <a className="text-link testimonials-source" href="https://www.vrstech.com/" target="_blank" rel="noreferrer">
           See the official VRS website <ArrowIcon diagonal />
         </a>
@@ -935,22 +1023,50 @@ function Testimonials() {
 }
 
 function FaqSection() {
+  const [openFaq, setOpenFaq] = useState(0);
+
   return (
-    <section className="section faq-section" id="faq">
+    <section className="section faq-section" id="faq" aria-labelledby="faq-heading">
       <div className="container faq-layout">
         <div className="faq-intro">
           <div className="eyebrow"><span className="eyebrow-dot" /> A few helpful answers</div>
-          <h2>Good questions<br /><span>make good plans.</span></h2>
+          <h2 id="faq-heading">Good questions<br /><span>make good plans.</span></h2>
           <p>Need help with a specific setup? Share your details and we’ll point you in the right direction.</p>
           <a className="text-link" href="#page/contact">Ask the team <ArrowIcon /></a>
         </div>
-        <div className="faq-list">
-          {faqs.map((item) => (
-            <details key={item.question}>
-              <summary>{item.question}<span aria-hidden="true">+</span></summary>
-              <p>{item.answer}</p>
-            </details>
-          ))}
+        <div className="faq-list" role="group" aria-label="Frequently asked questions">
+          {faqs.map((item, index) => {
+            const isOpen = openFaq === index;
+            const questionId = `faq-question-${index}`;
+            const answerId = `faq-answer-${index}`;
+
+            return (
+              <div className={`faq-item${isOpen ? " is-open" : ""}`} key={item.question}>
+                <h3 className="faq-item-heading">
+                  <button
+                    className="faq-question"
+                    id={questionId}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={answerId}
+                    onClick={() => setOpenFaq(index)}
+                  >
+                    <span>{item.question}</span>
+                    <span className="faq-icon" aria-hidden="true">+</span>
+                  </button>
+                </h3>
+                <div
+                  className="faq-answer"
+                  id={answerId}
+                  role="region"
+                  aria-labelledby={questionId}
+                  hidden={!isOpen}
+                >
+                  <p>{item.answer}</p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

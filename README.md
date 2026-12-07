@@ -82,10 +82,12 @@ submission. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`,
 `SMTP_PASS`, `SMTP_FROM`, and `SMTP_TO` in `server/.env` to enable notifications.
 
 The landing page uses React-only Aceternity-inspired `Spotlight`, `BentoGrid`,
-`MovingBorder`, and `TextGenerateEffect` components in
-`client/src/components/ui`. It uses the existing CSS setup and does not require
-Next.js or Tailwind. The appearance control supports light, dark, and system
-themes and remembers the selected mode in local storage.
+`MovingBorder`, `TextGenerateEffect`, `InfiniteMovingCards`, and `LampEffect`
+components in `client/src/components/ui`. It uses the existing CSS setup and
+does not require Next.js or Tailwind. The testimonials move in a pausable card
+marquee, and the FAQ keeps one answer open at a time. The appearance control
+supports light, dark, and system themes and remembers the selected mode in
+local storage.
 
 Photography in the starter is sourced from Unsplash URLs; replace it with
 approved, locally managed brand assets before production if required.
