@@ -59,9 +59,6 @@ const slides = [
     image: fallbackImage,
     imageAlt: "Live concert stage with lighting and a crowd",
     category: "Stage rental",
-    venueImage:
-      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=85",
-    venueImageAlt: "Open event space ready for a stage setup",
     comparisonLabel: "Stage rental",
     comparisonCaption: "Bring the stage to life.",
   },
@@ -75,9 +72,6 @@ const slides = [
       "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1400&q=85",
     imageAlt: "Concert production and staging",
     category: "Truss & rigging rental",
-    venueImage:
-      "https://images.unsplash.com/photo-1559223607-a43c990c692c?auto=format&fit=crop&w=1400&q=85",
-    venueImageAlt: "Exhibition venue ready for production equipment",
     comparisonLabel: "Truss & rigging",
     comparisonCaption: "Build up the show.",
   },
@@ -91,9 +85,6 @@ const slides = [
       "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=85",
     imageAlt: "Colourful lighting at a live music event",
     category: "Light rental",
-    venueImage:
-      "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1400&q=85",
-    venueImageAlt: "A training space ready for event lighting",
     comparisonLabel: "Lighting",
     comparisonCaption: "Set the mood with light.",
   },
@@ -107,9 +98,6 @@ const slides = [
       "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=85",
     imageAlt: "DJ and event production at a live show",
     category: "DJ rental",
-    venueImage:
-      "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1400&q=85",
-    venueImageAlt: "Conference venue before a DJ setup",
     comparisonLabel: "DJ equipment",
     comparisonCaption: "Ready to mix.",
   },
@@ -396,7 +384,6 @@ function Header({ themeMode, setThemeMode, selectedRegion, setSelectedRegion }) 
 
 function Hero() {
   const [activeSlide, setActiveSlide] = useState(0);
-  const [comparison, setComparison] = useState(48);
   const [autoPlayEnabled, setAutoPlayEnabled] = useState(
     () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
@@ -427,6 +414,10 @@ function Hero() {
 
   function changeSlide(direction) {
     setActiveSlide((current) => (current + direction + slides.length) % slides.length);
+  }
+
+  function selectSlide(index) {
+    setActiveSlide(index);
   }
 
   return (
@@ -481,7 +472,7 @@ function Hero() {
                   type="button"
                   key={item.category}
                   className={activeSlide === index ? "slide-dot active" : "slide-dot"}
-                  onClick={() => setActiveSlide(index)}
+                  onClick={() => selectSlide(index)}
                   aria-label={`Show slide ${index + 1}`}
                   aria-current={activeSlide === index ? "true" : undefined}
                 />
@@ -511,37 +502,13 @@ function Hero() {
           </div>
         </div>
         <div className="hero-visual">
-          <div className="hero-compare" style={{ "--compare-position": `${comparison}%` }}>
-            <img
-              key={slide.venueImage}
-              className="hero-compare-image"
-              src={slide.venueImage}
-              alt={slide.venueImageAlt}
-            />
-            <img
-              key={`${slide.category}-${slide.image}`}
-              className="hero-compare-image hero-compare-after"
-              src={slide.image}
-              alt={slide.imageAlt}
-            />
-            <span className="hero-compare-label hero-compare-label-before">THE VENUE</span>
-            <span className="hero-compare-label hero-compare-label-after">
-              {slide.comparisonLabel}
-            </span>
-            <div className="hero-compare-divider" aria-hidden="true">
-              <span>↔</span>
-            </div>
-            <input
-              className="hero-compare-range"
-              type="range"
-              min="0"
-              max="100"
-              value={comparison}
-              onChange={(event) => setComparison(Number(event.target.value))}
-              aria-label={`Move the comparison divider between the venue and ${slide.category}`}
-              aria-valuetext={`${100 - comparison}% of the illustrative ${slide.category} image revealed`}
-            />
-          </div>
+          <img
+            key={`${slide.category}-${slide.image}`}
+            className="hero-feature-image"
+            src={slide.image}
+            alt={slide.imageAlt}
+          />
+          <span className="hero-feature-label">{slide.comparisonLabel}</span>
           <div className="hero-image-caption">
             <span>ILLUSTRATIVE SETUP</span>
             <strong>{slide.comparisonCaption}</strong>
