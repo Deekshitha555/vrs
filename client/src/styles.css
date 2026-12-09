@@ -4593,9 +4593,108 @@ p {
   color: #ff9a5c;
 }
 
+.services-carousel {
+  position: relative;
+}
+
+.service-grid {
+  display: grid;
+  grid-auto-columns: calc((100% - 36px) / 4);
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-template-rows: repeat(2, minmax(244px, auto));
+  gap: 14px 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 12px;
+  scroll-padding-inline: 2px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-inline: contain;
+}
+
+.service-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.service-grid > .service-card {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.service-card > .service-description {
+  max-height: 0;
+  margin: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(7px);
+  transition: max-height 220ms ease, margin 220ms ease, opacity 180ms ease, transform 220ms ease;
+  visibility: hidden;
+}
+
+.service-card:hover > .service-description,
+.service-card:focus-visible > .service-description {
+  max-height: 72px;
+  margin-top: 3px;
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+.services-carousel-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.services-carousel-controls button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 17px;
+  transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.services-carousel-controls button:hover,
+.services-carousel-controls button:focus-visible {
+  border-color: var(--orange);
+  background: var(--orange);
+  color: #fff;
+}
+
+@media (max-width: 1100px) {
+  .service-grid {
+    grid-auto-columns: calc((100% - 24px) / 3);
+  }
+}
+
+@media (max-width: 700px) {
+  .service-grid {
+    grid-auto-columns: calc((100% - 12px) / 2);
+    grid-template-rows: repeat(2, minmax(220px, auto));
+    gap: 12px;
+  }
+
+  .service-grid > .service-card {
+    min-height: 220px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .service-card > .service-card-image,
-  .service-card::after {
+  .service-card::after,
+  .service-card > .service-description {
     transition: none;
+  }
+
+  .service-grid {
+    scroll-behavior: auto;
   }
 }

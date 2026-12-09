@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BentoGrid, BentoGridItem } from "./components/ui/bento-grid.jsx";
 import { InfiniteMovingCards } from "./components/ui/infinite-moving-cards.jsx";
 import { LampEffect } from "./components/ui/lamp-effect.jsx";
@@ -580,6 +580,8 @@ function ServiceIcon({ name }) {
 function Services() {
   const [services, setServices] = useState([]);
   const [status, setStatus] = useState("loading");
+  const [carouselPaused, setCarouselPaused] = useState(false);
+  const servicesTrackRef = useRef(null);
 
   function updateCardTilt(event) {
     if (event.pointerType !== "mouse") return;
@@ -594,6 +596,35 @@ function Services() {
     event.currentTarget.style.removeProperty("--tilt-x");
     event.currentTarget.style.removeProperty("--tilt-y");
   }
+
+  const moveServices = useCallback((direction) => {
+    const track = servicesTrackRef.current;
+    const firstCard = track?.querySelector(".service-card");
+    if (!track || !firstCard) return;
+
+    const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
+    const step = firstCard.getBoundingClientRect().width + gap;
+    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - step / 2;
+    const nextLeft = direction > 0 && atEnd
+      ? 0
+      : direction < 0 && track.scrollLeft <= step / 2
+        ? track.scrollWidth
+        : track.scrollLeft + direction * step;
+
+    track.scrollTo({
+      left: nextLeft,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }, []);
+
+  useEffect(() => {
+    if (status !== "ready" || carouselPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return undefined;
+    }
+
+    const timer = window.setInterval(() => moveServices(1), 3000);
+    return () => window.clearInterval(timer);
+  }, [status, carouselPaused, services.length, moveServices]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -644,33 +675,57 @@ function Services() {
           </div>
         )}
         {status === "ready" && (
-          <BentoGrid className="service-grid">
-            {services.map((service, index) => (
-              <BentoGridItem
-                as="a"
-                className="service-card card-reveal"
-                href={`#page/service/${service.slug}`}
-                key={service.slug}
-                style={{ "--card-reveal-delay": `${(index % 4) * 90}ms` }}
-                onPointerMove={updateCardTilt}
-                onPointerLeave={resetCardTilt}
-              >
-                <img
-                  className="service-card-image"
-                  src={serviceImages[service.slug] || fallbackImage}
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span className="service-number">{String(index + 1).padStart(2, "0")}</span>
-                <span className="service-icon-wrap"><ServiceIcon name={service.name} /></span>
-                <strong>{service.name}</strong>
-                <span className="service-description">{service.description}</span>
-                <span className="service-link">Explore <ArrowIcon diagonal /></span>
-              </BentoGridItem>
-            ))}
-          </BentoGrid>
+          <div
+            className="services-carousel"
+            onMouseEnter={() => setCarouselPaused(true)}
+            onMouseLeave={() => setCarouselPaused(false)}
+            onFocusCapture={() => setCarouselPaused(true)}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setCarouselPaused(false);
+            }}
+          >
+            <div
+              className="bento-grid service-grid"
+              ref={servicesTrackRef}
+              role="region"
+              aria-label="Rental services"
+              tabIndex={0}
+            >
+              {services.map((service, index) => (
+                <BentoGridItem
+                  as="a"
+                  className="service-card card-reveal"
+                  href={`#page/service/${service.slug}`}
+                  key={service.slug}
+                  style={{ "--card-reveal-delay": `${(index % 4) * 90}ms` }}
+                  onPointerMove={updateCardTilt}
+                  onPointerLeave={resetCardTilt}
+                >
+                  <img
+                    className="service-card-image"
+                    src={serviceImages[service.slug] || fallbackImage}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span className="service-number">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="service-icon-wrap"><ServiceIcon name={service.name} /></span>
+                  <strong>{service.name}</strong>
+                  <span className="service-description">{service.description}</span>
+                  <span className="service-link">Explore <ArrowIcon diagonal /></span>
+                </BentoGridItem>
+              ))}
+            </div>
+            <div className="services-carousel-controls" role="group" aria-label="Rental service controls">
+              <button type="button" onClick={() => moveServices(-1)} aria-label="Previous rental services">
+                <span aria-hidden="true">←</span>
+              </button>
+              <button type="button" onClick={() => moveServices(1)} aria-label="Next rental services">
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
         )}
       </div>
     </section>
